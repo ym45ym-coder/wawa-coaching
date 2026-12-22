@@ -107,3 +107,59 @@ trialForm?.addEventListener("submit", () => {
         trialToast.classList.remove("is-visible");
     }, 2200);
 });
+
+// Both Naver Ads accounts use one site ID. The existing Analytics tag runs first.
+(() => {
+    const domain = "wawacoaching.kr";
+    if (location.hostname !== domain && location.hostname !== "www." + domain) return;
+    const siteId = "s_3fd4010b425d";
+    const lastSent = new Map();
+
+    function start() {
+        const { wcs, wcs_add: analytics } = window;
+        if (typeof wcs?.inflow !== "function" || typeof wcs?.trans !== "function" ||
+            typeof window.wcs_do !== "function" || analytics?.wa === siteId) return;
+
+        try {
+            window.wcs_add = { wa: siteId };
+            wcs.inflow(domain);
+            window.wcs_do();
+        } catch {
+            window.wcs_add = analytics;
+            return;
+        }
+
+        function send(type) {
+            if (window.wcs_add?.wa !== siteId) return;
+            const now = Date.now();
+            if (lastSent.has(type) && now - lastSent.get(type) < 2000) return;
+            try {
+                // Send only an action type, never a destination, number or form value.
+                wcs.trans({ type });
+                lastSent.set(type, now);
+            } catch { /* The contact action must still work without tracking. */ }
+        }
+
+        document.addEventListener("click", event => {
+            if (!event.isTrusted || event.defaultPrevented) return;
+            const link = event.target.closest?.("a[href]");
+            if (link?.protocol === "tel:") send("custom001");
+            else if (link?.protocol === "sms:") send("custom002");
+            else if (link?.matches(".level-test-btn")) send("custom003");
+            else if (link?.matches(".floating-item.consult")) send("custom005");
+        });
+
+        trialForm?.addEventListener("submit", event => {
+            if (!event.isTrusted || event.defaultPrevented) return;
+            // Only a POST attempts delivery. Older forms just open the Google form.
+            const attempt = trialForm.method === "post";
+            queueMicrotask(() => {
+                if (!event.defaultPrevented) send(attempt ? "custom004" : "custom005");
+            });
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start, { once: true });
+    } else start();
+})();
