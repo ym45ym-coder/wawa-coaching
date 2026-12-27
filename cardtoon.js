@@ -1,10 +1,11 @@
 const academyVideo = document.querySelector("#about .academy-video");
 
-if (academyVideo) {
+if (academyVideo && !document.querySelector(".academy-cardtoon")) {
     const count = 9;
+    const imageBase = new URL("assets/cardtoon/", document.currentScript.src);
     const carousel = document.createElement("div");
     carousel.className = "academy-cardtoon";
-    carousel.setAttribute("aria-label", "교동 학습 카드툰");
+    carousel.setAttribute("aria-label", "와와학습코칭학원 카드툰");
     carousel.innerHTML = `
         <div class="academy-cardtoon-caption">
             <h3>만화로 만나보는 와와학습코칭학원</h3>
@@ -30,8 +31,8 @@ if (academyVideo) {
         const slide = document.createElement("div");
         slide.className = "academy-cardtoon-slide";
         const img = document.createElement("img");
-        img.src = `cardtoon/${String(index + 1).padStart(2, "0")}.jpg`;
-        img.alt = `교동 학습 카드툰 ${index + 1}번째 장면`;
+        img.src = new URL(`${String(index + 1).padStart(2, "0")}.jpg`, imageBase).href;
+        img.alt = `학습 카드툰 ${index + 1}번째 장면`;
         img.loading = index === 0 ? "eager" : "lazy";
         img.width = 1080;
         img.height = 1080;

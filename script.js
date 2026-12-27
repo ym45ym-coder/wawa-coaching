@@ -108,6 +108,18 @@ trialForm?.addEventListener("submit", () => {
     }, 2200);
 });
 
+(() => {
+    if (!document.querySelector("#about .academy-video")) return;
+    const base = new URL(".", document.currentScript.src);
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = new URL("cardtoon.css", base).href;
+    document.head.append(stylesheet);
+    const script = document.createElement("script");
+    script.src = new URL("cardtoon.js", base).href;
+    document.body.append(script);
+})();
+
 // Both Naver Ads accounts use one site ID. The existing Analytics tag runs first.
 (() => {
     const domain = "wawacoaching.kr";
